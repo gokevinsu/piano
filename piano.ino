@@ -14,6 +14,7 @@ const int notes[10] = {
   587,  // D5
   659   // E5
 };
+int currentFrecuency = 0;
 
 void setup() {
   Serial.begin(115200);
@@ -27,13 +28,27 @@ void loop() {
   bool playing = false;
   for (int i = 0; i < 10; i++) {
     if (digitalRead(buttons[i]) == LOW) {
-      ledcWriteTone(piezoPin, notes[i]);
-      playing = true;
-      delay(2);
+      if(currentFrecuency != notes[i]){
+        currentFrecuency = notes[i];
+        ledcWriteTone(piezoPin, notes[i]);
+        playing = true;
+        delay(2);
+      }
     }
   }
+  for (int i = 0; i < 10; i++) {
+    if (digitalRead(buttons[i]) == HIGH) {
+      if(currentFrecuency == notes[i]){
+        currentFrecuency = 0;
+        ledcWriteTone(piezoPin, 0);
+        playing = false;
+        delay(2);
+      }
+    }
+  }
+/*
   if (!playing) {
     ledcWriteTone(piezoPin, 0);
-  }
+  }*/
   delay(2);
 }
